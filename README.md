@@ -1,6 +1,6 @@
 # Suco de Uva: source code
 
-Source of the Lethal Company mod **Suco de Uva** by **SucoLabs** (Thunderstore packages `SucoLabs/Suco_de_Uva_*`, version 1.0.0). It is here so that anybody can check what the mod does.
+Source of the Lethal Company mod **Suco de Uva** by **SucoLabs** (Thunderstore packages `SucoLabs/Suco_de_Uva_*`, base version 1.0.1). It is here so that anybody can check what the mod does.
 
 ## What the mod does
 
@@ -10,11 +10,12 @@ It makes no web requests, starts no other programs and does not update itself. T
 
 ## Packages
 
-`Suco_de_Uva_Base` holds all the code (`BowserMod.dll`). `Halcyon`, `Respite`, `Votive`, `Pyre`, `Pueblo`, `Gallifrey`, `Events`, `Transformations` and `Items` hold only content; `Transformations` also has the native library `sm64.dll`. The code of what is not installed stays off (`plugin/Modules.cs`).
+`Suco_de_Uva_Base` holds all the code (`BowserMod.dll`). `Halcyon`, `Respite`, `Votive`, `Pyre`, `Pueblo`, `Gallifrey`, `Events`, `Transformations` and `Items` hold only content; `Transformations` also has the native library `sm64.dll` and `SucoDeUva.Mario.dll`, the link to it. The base has no native code. The code of what is not installed stays off (`plugin/Modules.cs`).
 
 ## What is here
 
 - `plugin/`: all the C# code of `BowserMod.dll`.
+- `mario-native/`: the code of `SucoDeUva.Mario.dll`.
 - `libsm64-changes.patch`: our changes to [libsm64](https://github.com/libsm64/libsm64) (on top of commit `fd118132`), the native library `sm64.dll` that moves the playable Mario.
 
 The models, sounds and asset bundles are not in this repository, only in the packages.
@@ -26,13 +27,16 @@ Needs the .NET SDK, the game, and a mod manager profile with BepInExPack 5.4.230
 ```
 cd plugin
 dotnet build -c Release "-p:GameDir=<game folder>" "-p:ProfileDir=<profile folder>"
+cd ../mario-native
+dotnet build -c Release "-p:GameDir=<game folder>" "-p:ProfileDir=<profile folder>"
 ```
 
-The result is `plugin/bin/store/BowserMod.dll`. With the same compiler, game version and libraries it comes out identical to the one in the packages:
+The results are `plugin/bin/store/BowserMod.dll` and `mario-native/bin/store/SucoDeUva.Mario.dll`. With the same compiler, game version and libraries they come out identical to the ones in the packages:
 
 | File | SHA-256 |
 |---|---|
-| `BowserMod.dll` | `d6fc6c9f7698b3b45d76093c0f65ffbde61e43d64a713fcb263edf8cc6410f98` |
+| `BowserMod.dll` | `deebce057e5a94e9c66314c18b5bc42b8d757f64e79e54b6788cf81bff2bd4e5` |
+| `SucoDeUva.Mario.dll` | `d71e6208709d7419474248ff8b7bba4c38c406f3ba378802e324d34081c38fea` |
 | `sm64.dll` | `44125381daa89926d41f9e3f65ac519990ca9d67e4571a1e987e52c2e6c2d79b` |
 
 ## Where the content comes from

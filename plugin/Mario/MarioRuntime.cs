@@ -7,7 +7,7 @@ using UnityEngine;
 namespace BowserMod.Mario
 {
     /// <summary>
-    /// Estado global do libsm64: carrega a sm64.dll (ao lado do BowserMod.dll) e a ROM US do
+    /// Estado global do libsm64: usa a sm64.dll (pela SucoDeUva.Mario.dll, ver LibSm64) e a ROM US do
     /// jogador uma vez só. A ROM vem de [Mario] RomPath ou de qualquer .z64/.n64/.v64 na pasta
     /// BepInEx/config cujo SHA-1 seja o da versão US.
     /// </summary>
@@ -41,11 +41,9 @@ namespace BowserMod.Mario
             tried = true;
             try
             {
-                // in the store it comes with the characters, in the folder above their "assets"; on our own PC it lies beside the mod
-                string dll = Path.Combine(Path.GetDirectoryName(Modules.Folder(Module.Transformations)), "sm64.dll");
-                if (!LibSm64.Preload(File.Exists(dll) ? dll : Path.Combine(Path.GetDirectoryName(Plugin.Instance.Info.Location), "sm64.dll"), out string err))
+                if (!LibSm64.Present)
                 {
-                    return Fail("could not load sm64.dll (" + err + ")");
+                    return Fail("SucoDeUva.Mario.dll, which moves him, is not there");
                 }
                 var rom = LoadRom(out string romError);
                 if (rom == null)
