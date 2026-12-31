@@ -552,7 +552,7 @@ namespace BowserMod.Midas
             figureMat = Decal("midas_relief_figure");
             sunMat = Decal("midas_relief_sun");
             haloMat = Decal("midas_halo");
-            clothMat = MaterialFactory.CreateLit("MidasCloth", MaterialFactory.LoadPng(Path.Combine(ModAssets.Folder, "textures", "midas_cloth.png")),
+            clothMat = MaterialFactory.CreateLit("MidasCloth", MaterialFactory.LoadPng(Modules.File_("textures", "midas_cloth.png")),
                 Color.white, "MASK", 0.5f, true);
             // materiais e texturas deste templo: apagados quando a sala some (antes ficavam a cada mapa com templo)
             foreach (var m in new[] { stone, darkStone, gold, bronze, clay, figureMat, sunMat, haloMat, clothMat })
@@ -567,7 +567,7 @@ namespace BowserMod.Midas
 
         private static Material Decal(string name)
         {
-            var tex = MaterialFactory.LoadPng(Path.Combine(ModAssets.Folder, "textures", name + ".png"));
+            var tex = MaterialFactory.LoadPng(Modules.File_("textures", name + ".png"));
             return MaterialFactory.CreateLit("Midas_" + name, tex, Color.white, "MASK", 0.35f, false);
         }
 

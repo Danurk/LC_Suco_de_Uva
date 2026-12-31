@@ -378,6 +378,10 @@ namespace BowserMod.Items
         [HarmonyPatch(typeof(Terminal), "Start")]
         private static void AfterTerminalStart(Terminal __instance)
         {
+            if (JacketItem.ItemDef == null)
+            {
+                return;
+            }
             try
             {
                 var keywords = __instance.terminalNodes.allKeywords;

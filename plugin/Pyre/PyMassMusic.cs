@@ -79,6 +79,7 @@ namespace BowserMod.Pyre
     }
 }
 
+#if !STORE
 namespace BowserMod.Pyre
 {
     /// <summary>Test tool: writes down what a source really plays, as raw 32-bit floats.</summary>
@@ -127,3 +128,4 @@ namespace BowserMod.Pyre
         }
     }
 }
+#endif

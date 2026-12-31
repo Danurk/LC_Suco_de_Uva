@@ -210,7 +210,7 @@ namespace BowserMod.Items
             itemProperties.toolTips = AsleepTips;
             if (icon == null)
             {
-                var tex = MaterialFactory.LoadPng(Path.Combine(ModAssets.Folder, "textures", "mjolnir_icon.png"));
+                var tex = MaterialFactory.LoadPng(Modules.File_("textures", "mjolnir_icon.png"));
                 icon = Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), new Vector2(0.5f, 0.5f));
             }
             itemProperties.itemIcon = icon;

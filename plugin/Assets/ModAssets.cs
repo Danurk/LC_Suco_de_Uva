@@ -16,7 +16,7 @@ namespace BowserMod.Assets
 
     /// <summary>
     /// Carrega uma única vez (depois que o HDRP do jogo está ativo) todos os modelos e dados
-    /// exportados da decomp. Os arquivos ficam em BepInEx/plugins/BowserMod/assets.
+    /// exportados da decomp. Os arquivos vêm dos pacotes instalados (Modules).
     /// </summary>
     internal static class ModAssets
     {
@@ -53,39 +53,6 @@ namespace BowserMod.Assets
 
         private static GameObject holder;
 
-        /// <summary>The content (models, sounds, moons) is a package of its own in the store, in a folder beside ours: this file marks it and holds its number.</summary>
-        private const string Marker = "suco_de_uva_content.txt";
-        private const int ContentNeeded = 1;
-
-        private static string folder;
-
-        public static string Folder => folder ?? (folder = Find());
-
-        private static string Find()
-        {
-            string own = Path.Combine(Path.GetDirectoryName(Plugin.Instance.Info.Location), "assets");
-            if (Directory.Exists(own))
-            {
-                return own;
-            }
-            string mark = null;
-            foreach (var file in Directory.EnumerateFiles(BepInEx.Paths.PluginPath, Marker, SearchOption.AllDirectories))
-            {
-                mark = file;
-                break;
-            }
-            if (mark == null)
-            {
-                Plugin.Log.LogError("The content package (Suco_de_Uva_Content) is not installed: without it there are no moons, monsters or items. Install it in the mod manager.");
-                return own;
-            }
-            if (!int.TryParse(File.ReadAllText(mark).Trim(), out int number) || number < ContentNeeded)
-            {
-                Plugin.Log.LogError($"The content package (Suco_de_Uva_Content) is too old: number {number}, needed {ContentNeeded}. Update it in the mod manager.");
-            }
-            return Path.GetDirectoryName(mark);
-        }
-
         public static bool TryLoad()
         {
             if (Loaded)
@@ -103,83 +70,17 @@ namespace BowserMod.Assets
                 holder.SetActive(false);
                 UnityEngine.Object.DontDestroyOnLoad(holder);
 
-                Bowser = Load("bowser");
-                WarpPipe = Load("warp_pipe");
-                Bomb = Load("bowser_bomb");
-                YellowSphere = Load("yellow_sphere");
-                Key = Load("bowser_key");
-                foreach (var name in new[] { "bowser_1_arena", "bowser_2_arena", "bowser_3_arena" })
+                if (Modules.Has(Module.Events))
                 {
-                    Arenas[name] = Load(name);
-                    ArenaMeta[name] = ReadJson(name + ".json");
+                    LoadFights();
                 }
-                FireSeaPlatform = Load("bowser_2_platform");
-                for (int i = 0; i < SkyPlatforms.Length; i++)
+                if (Modules.Has(Module.Transformations))
                 {
-                    SkyPlatforms[i] = Load("bowser_3_platform_" + (i + 1));
+                    MarioCap = Load("mario_cap");
                 }
-                BombStand = Load("bowser_3_bomb_stand");
-                ShockWave = Load("bowser_wave");
-                Star = Load("star");
-                MarioCap = Load("mario_cap");
-                Penguin = Load("penguin");
-
-                var bowserMeta = ReadJson("bowser.json");
-                foreach (JObject a in (JArray)bowserMeta["animations"])
+                if (Modules.Has(Module.Items))
                 {
-                    string name = (string)a["name"];
-                    BowserAnimOrder.Add(name);
-                    if (a["skipped"] != null)
-                    {
-                        continue;
-                    }
-                    BowserAnims[name] = new AnimInfo
-                    {
-                        Name = name,
-                        Frames = (int)a["frames"],
-                        Loop = (bool)a["loop"],
-                        LoopStart = (int)a["loopStart"],
-                    };
-                }
-                var meshes = new List<string>();
-                foreach (var m in (JArray)bowserMeta["meshes"])
-                {
-                    string n = (string)m;
-                    if (n.StartsWith("switch_geo_switch_bowser_eyes", StringComparison.Ordinal))
-                    {
-                        meshes.Add(n);
-                    }
-                }
-                meshes.Sort(StringComparer.Ordinal);
-                BowserEyeMeshes = meshes.ToArray();
-
-
-                var flames = (JArray)ReadJson("bowser_flames.json")["frames"];
-                FlameTable = new int[flames.Count][];
-                for (int i = 0; i < flames.Count; i++)
-                {
-                    var row = (JArray)flames[i];
-                    FlameTable[i] = new[] { (int)row[0], (int)row[1], (int)row[2], (int)row[3], (int)row[4] };
-                }
-
-                string tex = Path.Combine(Folder, "textures");
-                RedFlameFrames = new Texture2D[8];
-                RedFlameMaterials = new Material[8];
-                BlueFlameMaterials = new Material[8];
-                for (int i = 0; i < 8; i++)
-                {
-                    RedFlameFrames[i] = MaterialFactory.LoadPng(Path.Combine(tex, $"flame_{i}.ia16.png"));
-                    // as chamas do SM64 são texturas cinza tingidas de laranja/vermelho
-                    RedFlameMaterials[i] = MaterialFactory.CreateUnlitTransparent("bowser_flame_" + i, RedFlameFrames[i],
-                        new Color(4f, 1.6f, 0.35f, 1f), additive: true);
-                    // MODEL_BLUE_FLAME: as mesmas texturas com a cor do ambiente azul
-                    BlueFlameMaterials[i] = MaterialFactory.CreateUnlitTransparent("bowser_blue_flame_" + i, RedFlameFrames[i],
-                        new Color(0.6f, 1.3f, 4f, 1f), additive: true);
-                }
-                BigFlameFrames = new Texture2D[14];
-                for (int i = 0; i < 14; i++)
-                {
-                    BigFlameFrames[i] = MaterialFactory.LoadPng(Path.Combine(tex, $"bowser_flame_{i}.rgba16.png"));
+                    Penguin = Load("penguin");
                 }
 
                 Loaded = true;
@@ -191,6 +92,86 @@ namespace BowserMod.Assets
                 Plugin.Log.LogError("Failed to load BowserMod assets: " + e);
             }
             return Loaded;
+        }
+
+        /// <summary>Bowser, his three arenas and what flies about in them.</summary>
+        private static void LoadFights()
+        {
+            Bowser = Load("bowser");
+            WarpPipe = Load("warp_pipe");
+            Bomb = Load("bowser_bomb");
+            YellowSphere = Load("yellow_sphere");
+            Key = Load("bowser_key");
+            foreach (var name in new[] { "bowser_1_arena", "bowser_2_arena", "bowser_3_arena" })
+            {
+                Arenas[name] = Load(name);
+                ArenaMeta[name] = ReadJson(name + ".json");
+            }
+            FireSeaPlatform = Load("bowser_2_platform");
+            for (int i = 0; i < SkyPlatforms.Length; i++)
+            {
+                SkyPlatforms[i] = Load("bowser_3_platform_" + (i + 1));
+            }
+            BombStand = Load("bowser_3_bomb_stand");
+            ShockWave = Load("bowser_wave");
+            Star = Load("star");
+
+            var bowserMeta = ReadJson("bowser.json");
+            foreach (JObject a in (JArray)bowserMeta["animations"])
+            {
+                string name = (string)a["name"];
+                BowserAnimOrder.Add(name);
+                if (a["skipped"] != null)
+                {
+                    continue;
+                }
+                BowserAnims[name] = new AnimInfo
+                {
+                    Name = name,
+                    Frames = (int)a["frames"],
+                    Loop = (bool)a["loop"],
+                    LoopStart = (int)a["loopStart"],
+                };
+            }
+            var meshes = new List<string>();
+            foreach (var m in (JArray)bowserMeta["meshes"])
+            {
+                string n = (string)m;
+                if (n.StartsWith("switch_geo_switch_bowser_eyes", StringComparison.Ordinal))
+                {
+                    meshes.Add(n);
+                }
+            }
+            meshes.Sort(StringComparer.Ordinal);
+            BowserEyeMeshes = meshes.ToArray();
+
+            var flames = (JArray)ReadJson("bowser_flames.json")["frames"];
+            FlameTable = new int[flames.Count][];
+            for (int i = 0; i < flames.Count; i++)
+            {
+                var row = (JArray)flames[i];
+                FlameTable[i] = new[] { (int)row[0], (int)row[1], (int)row[2], (int)row[3], (int)row[4] };
+            }
+
+            string tex = Path.Combine(Modules.Folder(Module.Events), "textures");
+            RedFlameFrames = new Texture2D[8];
+            RedFlameMaterials = new Material[8];
+            BlueFlameMaterials = new Material[8];
+            for (int i = 0; i < 8; i++)
+            {
+                RedFlameFrames[i] = MaterialFactory.LoadPng(Path.Combine(tex, $"flame_{i}.ia16.png"));
+                // as chamas do SM64 são texturas cinza tingidas de laranja/vermelho
+                RedFlameMaterials[i] = MaterialFactory.CreateUnlitTransparent("bowser_flame_" + i, RedFlameFrames[i],
+                    new Color(4f, 1.6f, 0.35f, 1f), additive: true);
+                // MODEL_BLUE_FLAME: as mesmas texturas com a cor do ambiente azul
+                BlueFlameMaterials[i] = MaterialFactory.CreateUnlitTransparent("bowser_blue_flame_" + i, RedFlameFrames[i],
+                    new Color(0.6f, 1.3f, 4f, 1f), additive: true);
+            }
+            BigFlameFrames = new Texture2D[14];
+            for (int i = 0; i < 14; i++)
+            {
+                BigFlameFrames[i] = MaterialFactory.LoadPng(Path.Combine(tex, $"bowser_flame_{i}.rgba16.png"));
+            }
         }
 
         private static GlbModel leon;
@@ -282,7 +263,7 @@ namespace BowserMod.Assets
             }
             try
             {
-                return GlbLoader.Load(Path.Combine(Folder, name + ".glb"), holder.transform);
+                return GlbLoader.Load(Modules.File_(name + ".glb"), holder.transform);
             }
             catch (Exception e)
             {
@@ -311,7 +292,7 @@ namespace BowserMod.Assets
 
         private static JObject ReadJson(string file)
         {
-            return JObject.Parse(File.ReadAllText(Path.Combine(Folder, file)));
+            return JObject.Parse(File.ReadAllText(Modules.File_(file)));
         }
 
         public static Vector3 SpecialPosition(JObject special)

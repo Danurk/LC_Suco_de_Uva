@@ -35,7 +35,6 @@ namespace BowserMod.Halcyon
             HcDeep.Register();
             HcTank.Register();
             HcSuit.Register();
-            HcDebug.Register();
         }
 
         public static bool Is(SelectableLevel level) => level != null && level.sceneName == SceneName;

@@ -129,7 +129,7 @@ namespace BowserMod.Items
             try
             {
                 var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-                tex.LoadImage(File.ReadAllBytes(Path.Combine(ModAssets.Folder, "textures", "isaac_dance.png")));
+                tex.LoadImage(File.ReadAllBytes(Modules.File_("textures", "isaac_dance.png")));
                 int x0 = col * frameW, y0 = tex.height - (row + 1) * frameH;
                 int minX = int.MaxValue, minY = int.MaxValue, maxX = -1, maxY = -1;
                 var px = tex.GetPixels32();
@@ -172,7 +172,7 @@ namespace BowserMod.Items
             {
                 return true;
             }
-            string dir = Path.Combine(ModAssets.Folder, "textures");
+            string dir = Path.Combine(Modules.Folder(Module.Items), "textures");
             string png = Path.Combine(dir, "isaac_dance.png");
             string json = Path.Combine(dir, "isaac_dance.json");
             if (!File.Exists(png) || !File.Exists(json) || !MaterialFactory.Ready())

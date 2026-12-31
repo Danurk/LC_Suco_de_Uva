@@ -488,7 +488,9 @@ namespace BowserMod.Pyre
             if (a.Length > 3 && a[1] == "tape")
             {
                 // mass tape SECONDS FILE [in]: what the music really plays
+#if !STORE
                 PyTape.Start(a.Length > 4 ? opening : tune, F(2, 4f), a[3]);
+#endif
             }
             if (a.Length > 1 && Net.IsHost)
             {

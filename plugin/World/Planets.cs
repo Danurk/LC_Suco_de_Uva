@@ -20,7 +20,7 @@ namespace BowserMod.World
             if (!tried)
             {
                 tried = true;
-                var file = Path.Combine(ModAssets.Folder, File_);
+                var file = Modules.File_(File_);
                 bundle = File.Exists(file) ? AssetBundle.LoadFromFile(file) : null;
                 if (bundle == null)
                 {

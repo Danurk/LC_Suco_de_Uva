@@ -183,7 +183,7 @@ namespace BowserMod.Mario
             {
                 return false;
             }
-            string dir = Path.Combine(ModAssets.Folder, "textures");
+            string dir = Path.Combine(Modules.Folder(Module.Transformations), "textures");
             string Png(string n) => Path.Combine(dir, "power_meter_" + n + ".rgba16.png");
             if (!File.Exists(Png("left_side")) || !File.Exists(Png("full")))
             {

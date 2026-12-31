@@ -19,6 +19,7 @@ namespace BowserMod.World
     {
         internal sealed class Entry
         {
+            public Module From;
             public string Word;
             public string CreatureName;
             public string Sheet;
@@ -32,6 +33,7 @@ namespace BowserMod.World
 
         public static readonly Entry Bowser = new Entry
         {
+            From = Module.Events,
             Word = "bowser",
             CreatureName = "Bowser",
             Sheet = "bestiary_bowser",
@@ -57,6 +59,7 @@ namespace BowserMod.World
 
         public static readonly Entry AbyssWatchers = new Entry
         {
+            From = Module.Events,
             Word = "watcher",
             CreatureName = "Abyss Watchers",
             Sheet = "bestiary_abyss_watcher",
@@ -82,6 +85,7 @@ namespace BowserMod.World
 
         public static readonly Entry Reaper = new Entry
         {
+            From = Module.Events,
             Word = "reaper",
             CreatureName = "Reaper",
             Sheet = "bestiary_reaper",
@@ -104,6 +108,7 @@ namespace BowserMod.World
 
         public static readonly Entry Kitasan = new Entry
         {
+            From = Module.Events,
             Word = "kitasan",
             CreatureName = "Kitasan Black",
             Sheet = "bestiary_kitasan",
@@ -125,6 +130,7 @@ namespace BowserMod.World
 
         public static readonly Entry BongoBongo = new Entry
         {
+            From = Module.Events,
             Word = "bongo",
             CreatureName = "Bongo Bongo",
             Sheet = "bestiary_bongo",
@@ -147,6 +153,7 @@ namespace BowserMod.World
 
         public static readonly Entry Orderly = new Entry
         {
+            From = Module.Respite,
             Word = "orderly",
             CreatureName = "The Orderly",
             Sheet = "bestiary_orderly",
@@ -172,6 +179,7 @@ namespace BowserMod.World
 
         public static readonly Entry Ancient = new Entry
         {
+            From = Module.Votive,
             Word = "ancient",
             CreatureName = "The Ancient",
             Sheet = "bestiary_ancient",
@@ -194,6 +202,7 @@ namespace BowserMod.World
 
         public static readonly Entry Undermoon = new Entry
         {
+            From = Module.Halcyon,
             Word = "undermoon",
             CreatureName = "The Undermoon",
             Sheet = "bestiary_undermoon",
@@ -211,6 +220,7 @@ namespace BowserMod.World
 
         public static readonly Entry Fathom = new Entry
         {
+            From = Module.Halcyon,
             Word = "fathom",
             CreatureName = "Old Fathom",
             Sheet = "bestiary_fathom",
@@ -231,6 +241,7 @@ namespace BowserMod.World
 
         public static readonly Entry Ganado = new Entry
         {
+            From = Module.Pueblo,
             Word = "ganado",
             CreatureName = "Ganado",
             Sheet = "bestiary_ganado",
@@ -253,6 +264,7 @@ namespace BowserMod.World
 
         public static readonly Entry Angel = new Entry
         {
+            From = Module.Gallifrey,
             Word = "angel",
             CreatureName = "Weeping Angel",
             Sheet = "bestiary_angel",
@@ -274,6 +286,7 @@ namespace BowserMod.World
 
         public static readonly Entry Choir = new Entry
         {
+            From = Module.Pyre,
             Word = "choir",
             CreatureName = "The Choir",
             Sheet = "bestiary_choir",
@@ -295,6 +308,7 @@ namespace BowserMod.World
 
         public static readonly Entry Solitude = new Entry
         {
+            From = Module.Pyre,
             Word = "solitude",
             CreatureName = "Solitude",
             Sheet = "bestiary_solitude",
@@ -315,6 +329,7 @@ namespace BowserMod.World
 
         public static readonly Entry Multitude = new Entry
         {
+            From = Module.Pyre,
             Word = "multitude",
             CreatureName = "The Multitude",
             Sheet = "bestiary_multitude",
@@ -342,7 +357,7 @@ namespace BowserMod.World
         [HarmonyPatch(typeof(Terminal), "Start")]
         private static void AfterTerminalStart(Terminal __instance)
         {
-            foreach (var e in Entries)
+            foreach (var e in Entries.Where(e => Modules.Has(e.From)))
             {
                 try
                 {
@@ -502,9 +517,8 @@ namespace BowserMod.World
             {
                 return;
             }
-            string dir = Path.Combine(ModAssets.Folder, "textures");
-            string png = Path.Combine(dir, e.Sheet + ".png");
-            string json = Path.Combine(dir, e.Sheet + ".json");
+            string png = Modules.File_("textures", e.Sheet + ".png");
+            string json = Modules.File_("textures", e.Sheet + ".json");
             if (!File.Exists(png) || !File.Exists(json))
             {
                 Plugin.Log.LogWarning($"Bestiary image {e.Sheet} not found; the {e.CreatureName} entry will be text only.");

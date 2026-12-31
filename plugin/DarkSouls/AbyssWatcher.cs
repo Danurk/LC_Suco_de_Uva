@@ -1409,8 +1409,8 @@ namespace BowserMod.DarkSouls
             all = new Dictionary<string, AbyssWatcherData>();
             try
             {
-                var tae = JObject.Parse(File.ReadAllText(Path.Combine(ModAssets.Folder, "abyss_watcher_tae.json")));
-                var motion = JObject.Parse(File.ReadAllText(Path.Combine(ModAssets.Folder, "abyss_watcher_motion.json")));
+                var tae = JObject.Parse(File.ReadAllText(Modules.File_("abyss_watcher_tae.json")));
+                var motion = JObject.Parse(File.ReadAllText(Modules.File_("abyss_watcher_motion.json")));
                 foreach (var p in motion)
                 {
                     var d = new AbyssWatcherData { FrameDuration = (float)p.Value["frameDuration"] };
@@ -1559,7 +1559,7 @@ namespace BowserMod.DarkSouls
             root.anchoredPosition = new Vector2(0f, 110f);
             root.sizeDelta = new Vector2(Width, Height);
 
-            string dir = Path.Combine(ModAssets.Folder, "textures");
+            string dir = Path.Combine(Modules.Folder(Module.Events), "textures");
             Texture2D Tex(string n)
             {
                 string path = Path.Combine(dir, n + ".png");

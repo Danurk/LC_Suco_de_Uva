@@ -1,4 +1,6 @@
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using BepInEx.Configuration;
 using HarmonyLib;
 
@@ -303,12 +305,24 @@ namespace BowserMod
         public static ConfigEntry<int> StarValueMin;
         public static ConfigEntry<int> StarValueMax;
 
-        public static void Bind(ConfigFile cfg)
+        /// <summary>Settings of packages that are not installed go where nobody sees them, with their defaults.</summary>
+        private class Sorted
         {
+            public ConfigFile Mine, Unused;
+
+            public ConfigEntry<T> Bind<T>(string section, string key, T value, string text) => (Modules.Section(section) ? Mine : Unused).Bind(section, key, value, text);
+
+            public ConfigEntry<T> Bind<T>(string section, string key, T value, ConfigDescription text) => (Modules.Section(section) ? Mine : Unused).Bind(section, key, value, text);
+        }
+
+        public static void Bind(ConfigFile file)
+        {
+            var unused = new ConfigFile(System.IO.Path.Combine(BepInEx.Paths.CachePath, "SucoDeUva.unused"), false) { SaveOnConfigSet = false };
+            var cfg = new Sorted { Mine = file, Unused = unused };
             // test switches and what is not finished: in the store's build they keep their defaults and stand in nobody's file
-            var lab = cfg;
+            var lab = file;
 #if STORE
-            lab = new ConfigFile(System.IO.Path.Combine(BepInEx.Paths.CachePath, "SucoDeUva.unused"), false) { SaveOnConfigSet = false };
+            lab = unused;
 #endif
             PipeSpawnChance = cfg.Bind("Pipe", "SpawnChance", 0.35f,
                 "Chance (0 to 1) that the green pipe spawns inside the facility on each moon. Decided by the host.");
@@ -781,7 +795,14 @@ namespace BowserMod
                 "F1: go to the Backrooms / back (also reloads this config). PageDown: (host, at the Company) spawn an apparatus in front of you; Shift+PageDown: spawn Bowser's key. Delete: (host, at the Company) reset the giant drill, close the wall and lock the gate; Shift+Delete: skip straight to the drilled wall. Insert: show the ship monitor on your screen. Home: (host) next Backrooms monster now. PageUp: (host) rebuild the Backrooms with Classic + one area to test it (Pool, Pipes, Office, Garage, Hall, Narrow, Dark, then back to random) and put you in it. End: god mode (fly through walls, can't die). F3: turn into Leon / back (no jacket needed). F4: (host) spawn a baby penguin in front of you. F5: (host) +1000 credits. F6: turn into Mario / back. F7: (host) spawn a dancing Isaac in front of you. F8: (host) switch fight. F9: (host) spawn the pipe in front of you. " +
                 "F10: go straight to the arena. F11: (host) reset Bowser. F12: (host) spawn the Abyss Watcher in front of you (again: remove him). F2: (host, inside) the Reaper comes for you now (again: remove him).");
 
-            ClearOrphans(cfg);
+            if (!Modules.Has(Module.Events))
+            {
+                // these ask for their chance or switch wherever they start
+                PipeSpawnChance.Value = BongoPitChance.Value = MidasCurseChance.Value = AbyssWatcherChance.Value = BackroomsChance.Value = BackroomsPortalChance.Value = KitasanDayChance.Value = 0f;
+                MidasTempleEnabled.Value = AbyssWatcherEnabled.Value = ReaperEnabled.Value = KitasanEnabled.Value = false;
+            }
+
+            ClearOrphans(file);
         }
 
         /// <summary>Tira do .cfg as chaves antigas (em português) que não existem mais.</summary>
@@ -789,10 +810,15 @@ namespace BowserMod
         {
             try
             {
-                if (AccessTools.Property(typeof(ConfigFile), "OrphanedEntries")?.GetValue(cfg) is IDictionary orphans && orphans.Count > 0)
+                if (AccessTools.Property(typeof(ConfigFile), "OrphanedEntries")?.GetValue(cfg) is Dictionary<ConfigDefinition, string> orphans)
                 {
-                    orphans.Clear();
-                    cfg.Save();
+                    // the settings of a package that is not there today wait for its return
+                    var old = orphans.Keys.Where(k => Modules.Section(k.Section)).ToList();
+                    if (old.Count > 0)
+                    {
+                        old.ForEach(k => orphans.Remove(k));
+                        cfg.Save();
+                    }
                 }
             }
             catch (System.Exception e)

@@ -48,7 +48,7 @@ namespace BowserMod.World
             if (!tried)
             {
                 tried = true;
-                var file = Path.Combine(ModAssets.Folder, "sources.bundle");
+                var file = Modules.File_("sources.bundle");
                 bundle = File.Exists(file) ? AssetBundle.LoadFromFile(file) : null;
                 if (bundle == null)
                 {

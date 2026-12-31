@@ -41,8 +41,9 @@ namespace BowserMod.Mario
             tried = true;
             try
             {
-                string dir = Path.GetDirectoryName(Plugin.Instance.Info.Location);
-                if (!LibSm64.Preload(Path.Combine(dir, "sm64.dll"), out string err))
+                // in the store it comes with the characters, in the folder above their "assets"; on our own PC it lies beside the mod
+                string dll = Path.Combine(Path.GetDirectoryName(Modules.Folder(Module.Transformations)), "sm64.dll");
+                if (!LibSm64.Preload(File.Exists(dll) ? dll : Path.Combine(Path.GetDirectoryName(Plugin.Instance.Info.Location), "sm64.dll"), out string err))
                 {
                     return Fail("could not load sm64.dll (" + err + ")");
                 }
@@ -110,7 +111,7 @@ namespace BowserMod.Mario
         /// </summary>
         private static byte[] LoadDataPack()
         {
-            string path = Path.Combine(Assets.ModAssets.Folder, "mario", "sm64_data.bin");
+            string path = Modules.File_("mario", "sm64_data.bin");
             if (!File.Exists(path))
             {
                 return null;

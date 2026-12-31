@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
@@ -10,7 +11,7 @@ namespace BowserMod.Assets
 {
     /// <summary>
     /// Sons e música do SM64, renderizados offline por tools/audio/export_audio.py e lidos
-    /// como WAV de BepInEx/plugins/BowserMod/assets/audio.
+    /// como WAV da pasta assets/audio de cada pacote instalado.
     /// </summary>
     internal static class ModAudio
     {
@@ -20,8 +21,6 @@ namespace BowserMod.Assets
         private static readonly Dictionary<string, LoopedMusic> music = new Dictionary<string, LoopedMusic>();
         private static AudioMixerGroup mixerGroup;
 
-        public static string Folder => Path.Combine(ModAssets.Folder, "audio");
-
         public static void Load()
         {
             if (Loaded)
@@ -30,17 +29,20 @@ namespace BowserMod.Assets
             }
             try
             {
-                var meta = JObject.Parse(File.ReadAllText(Path.Combine(Folder, "audio.json")));
-                foreach (var p in (JObject)meta["sounds"])
+                // where the loops of the music are; the sounds of a package that is not installed are simply not there
+                string list = Modules.File_("audio", "audio.json");
+                if (File.Exists(list))
                 {
-                    clips[p.Key] = LoadClip(p.Key, Path.Combine(Folder, p.Key + ".wav"));
+                    foreach (var p in (JObject)JObject.Parse(File.ReadAllText(list))["music"])
+                    {
+                        string path = Modules.File_("audio", p.Key + ".wav");
+                        if (File.Exists(path))
+                        {
+                            music[p.Key] = new LoopedMusic(p.Key, path, (int)p.Value["loopStart"], (int)p.Value["loopEnd"]);
+                        }
+                    }
                 }
-                foreach (var p in (JObject)meta["music"])
-                {
-                    music[p.Key] = new LoopedMusic(p.Key, Path.Combine(Folder, p.Key + ".wav"), (int)p.Value["loopStart"], (int)p.Value["loopEnd"]);
-                }
-                // WAVs avulsos que não vêm do SM64 (ex.: a música do Isaac, de tools/isaac/bake_isaac.py)
-                foreach (var path in Directory.GetFiles(Folder, "*.wav"))
+                foreach (var path in Modules.Folders.Select(f => Path.Combine(f, "audio")).Where(Directory.Exists).SelectMany(f => Directory.GetFiles(f, "*.wav")))
                 {
                     string name = Path.GetFileNameWithoutExtension(path);
                     if (clips.ContainsKey(name) || music.ContainsKey(name))

@@ -20,9 +20,12 @@ namespace BowserMod
             MirageVoices.MatchStarted();
             if (Assets.ModAssets.TryLoad())
             {
-                ArenaManager.Create();
-                BackroomsManager.Create();
-                Zelda.BongoArena.Create();
+                if (Modules.Has(Module.Events))
+                {
+                    ArenaManager.Create();
+                    BackroomsManager.Create();
+                    Zelda.BongoArena.Create();
+                }
             }
         }
 
@@ -31,9 +34,12 @@ namespace BowserMod
         [HarmonyPatch(typeof(RoundManager), nameof(RoundManager.GeneratedFloorPostProcessing))]
         private static void AfterFloorGenerated()
         {
-            ArenaManager.HostChooseStage();
-            FacilityPipe.HostTrySpawn();
-            Zelda.BongoPit.HostTrySpawn();
+            if (Modules.Has(Module.Events))
+            {
+                ArenaManager.HostChooseStage();
+                FacilityPipe.HostTrySpawn();
+                Zelda.BongoPit.HostTrySpawn();
+            }
         }
 
         /// <summary>Quem segura o Bowser gira com A/D: a direção do corpo vem do giro, não do mouse.</summary>

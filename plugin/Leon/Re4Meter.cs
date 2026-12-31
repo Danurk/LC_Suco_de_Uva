@@ -68,7 +68,7 @@ namespace BowserMod.Leon
         /// </summary>
         public static Re4Meter Create(RectTransform parent, params int[] bulletMarks)
         {
-            string dir = Path.Combine(ModAssets.Folder, "textures");
+            string dir = Path.Combine(Modules.Folder(Module.Transformations), "textures");
             string file = Path.Combine(dir, "re4hud.json");
             if (!File.Exists(file))
             {

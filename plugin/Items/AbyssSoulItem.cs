@@ -135,7 +135,7 @@ namespace BowserMod.Items
         }
 
         private static Texture2D Tex(string name) =>
-            MaterialFactory.LoadPng(Path.Combine(ModAssets.Folder, "textures", name + ".png"));
+            MaterialFactory.LoadPng(Modules.File_("textures", name + ".png"));
 
         /// <summary>Lê as texturas antes da hora (os Watchers aparecendo), para o jogo não engasgar quando a alma cai.</summary>
         public static void Warm()

@@ -176,7 +176,7 @@ namespace BowserMod.World
             making = true;
             worstFrame = 0f;
             var watch = System.Diagnostics.Stopwatch.StartNew();
-            string file = Path.Combine(ModAssets.Folder, File_);
+            string file = Modules.File_(File_);
             if (bundle == null && File.Exists(file))
             {
                 var open = AssetBundle.LoadFromFileAsync(file);

@@ -282,13 +282,13 @@ namespace BowserMod.Sump
             }
             ring = Finish("Sling", v, uv, f);
 
-            steel = MaterialFactory.CreateLit("BowserMod.FallPipe", MaterialFactory.LoadPng(Path.Combine(ModAssets.Folder, "textures", "fall_pipe.png"), TextureWrapMode.Repeat), new Color(0.60f, 0.53f, 0.47f), "OPAQUE", 0.5f, true);
+            steel = MaterialFactory.CreateLit("BowserMod.FallPipe", MaterialFactory.LoadPng(Modules.File_("textures", "fall_pipe.png"), TextureWrapMode.Repeat), new Color(0.60f, 0.53f, 0.47f), "OPAQUE", 0.5f, true);
             steel.SetFloat("_Metallic", 0.45f);
             steel.SetFloat("_Smoothness", 0.36f);
             dark = MaterialFactory.CreateLit("BowserMod.FallHoist", (Texture2D)steel.GetTexture("_BaseColorMap"), new Color(0.34f, 0.30f, 0.27f), "OPAQUE", 0.5f, true);
             dark.SetFloat("_Metallic", 0.4f);
             dark.SetFloat("_Smoothness", 0.35f);
-            marks = MaterialFactory.CreateUnlitShade("BowserMod.FallMarks", MaterialFactory.LoadPng(Path.Combine(ModAssets.Folder, "textures", "fall_marks.png")), new Color(0.75f, 0.75f, 0.75f));
+            marks = MaterialFactory.CreateUnlitShade("BowserMod.FallMarks", MaterialFactory.LoadPng(Modules.File_("textures", "fall_marks.png")), new Color(0.75f, 0.75f, 0.75f));
             lampOn = MaterialFactory.CreateUnlitOpaque("BowserMod.FallLampOn", null);
             lampOn.SetColor("_UnlitColor", new Color(0.30f, 0.045f, 0.018f));
             lampOff = MaterialFactory.CreateUnlitOpaque("BowserMod.FallLampOff", null);

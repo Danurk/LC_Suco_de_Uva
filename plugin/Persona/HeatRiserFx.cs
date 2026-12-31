@@ -146,7 +146,7 @@ namespace BowserMod.Persona
             {
                 return texture;
             }
-            var source = MaterialFactory.LoadPng(Path.Combine(ModAssets.Folder, "textures", "reaper_aura.png"));
+            var source = MaterialFactory.LoadPng(Modules.File_("textures", "reaper_aura.png"));
             int w = source.width, h = source.height;
             var px = source.GetPixels32();
             for (int y = 0; y < h; y++)
